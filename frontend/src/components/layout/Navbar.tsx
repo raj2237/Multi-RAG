@@ -8,45 +8,39 @@ export default function Navbar() {
   const currentRag = RAG_CONFIGS.find((r) => r.path === location.pathname)
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 h-14 border-b border-white/5 bg-black/40 backdrop-blur-xl">
-      <div className="flex h-full items-center px-4 gap-3">
+    <nav className="fixed top-0 left-0 right-0 z-50 h-12 border-b border-white/[0.07] bg-[#0a0a0a]/95 backdrop-blur-sm">
+      <div className="flex h-full items-center px-5 gap-2.5">
+
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="p-1.5 rounded-lg bg-violet-500/20 group-hover:bg-violet-500/30 transition-colors">
-            <Brain className="w-5 h-5 text-violet-400" />
+          <div className="w-5 h-5 rounded flex items-center justify-center bg-white/6 group-hover:bg-white/10 transition-colors">
+            <Brain className="w-3 h-3 text-white/45 group-hover:text-white/70 transition-colors" />
           </div>
-          <span className="font-bold text-sm tracking-tight gradient-text">Multi-RAG</span>
+          <span className="text-sm font-semibold text-white/60 group-hover:text-white/85 transition-colors">
+            Multi-RAG
+          </span>
         </Link>
 
-        <span className="text-white/20 text-lg">/</span>
-
-        {currentRag ? (
-          <div className="flex items-center gap-2">
-            <span className="text-sm">{currentRag.icon}</span>
-            <span className="text-sm font-medium text-white/80">{currentRag.shortTitle}</span>
-            <span
-              className={cn(
-                'ml-1 px-2 py-0.5 rounded-full text-xs font-medium border',
-                currentRag.borderColor,
-                currentRag.color,
-                'bg-current/10',
-              )}
-              style={{ backgroundColor: 'transparent' }}
-            >
-              <span className={currentRag.color}>ACTIVE</span>
-            </span>
-          </div>
-        ) : (
-          <span className="text-sm text-white/60">Home</span>
+        {currentRag && (
+          <>
+            <span className="text-white/15 text-sm select-none">/</span>
+            <div className="flex items-center gap-2">
+              <span className={cn('text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border border-current/20 bg-current/[0.06]', currentRag.color)}>
+                {currentRag.icon}
+              </span>
+              <span className="text-sm text-white/45">{currentRag.shortTitle}</span>
+            </div>
+          </>
         )}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto">
           <Link
             to="/"
-            className="p-2 rounded-lg text-white/40 hover:text-white/80 hover:bg-white/5 transition-all"
+            className="flex items-center justify-center w-8 h-8 rounded-md text-white/30 hover:text-white/65 hover:bg-white/5 transition-all"
           >
             <Home className="w-4 h-4" />
           </Link>
         </div>
+
       </div>
     </nav>
   )

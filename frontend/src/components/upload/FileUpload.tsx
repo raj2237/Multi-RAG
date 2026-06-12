@@ -20,12 +20,10 @@ export default function FileUpload({
   sessionId,
   onUploadSuccess,
   accentColor,
-  borderColor,
 }: FileUploadProps) {
   const [state, setState] = useState<UploadState>('idle')
   const [message, setMessage] = useState('')
   const [isDragging, setIsDragging] = useState(false)
-  const [file, setFile] = useState<File | null>(null)
 
   const handleFile = useCallback(
     async (f: File) => {
@@ -34,7 +32,6 @@ export default function FileUpload({
         setState('error')
         return
       }
-      setFile(f)
       setState('uploading')
       setMessage(`Uploading "${f.name}"...`)
       try {
@@ -60,22 +57,17 @@ export default function FileUpload({
     [handleFile],
   )
 
-  const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0]
-    if (f) handleFile(f)
-  }
-
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <label
         onDrop={onDrop}
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true) }}
         onDragLeave={() => setIsDragging(false)}
         className={cn(
-          'relative flex flex-col items-center justify-center w-full h-36 rounded-xl border-2 border-dashed cursor-pointer transition-all duration-200',
+          'relative flex flex-col items-center justify-center w-full h-28 rounded-lg border border-dashed cursor-pointer transition-all duration-200',
           isDragging
-            ? cn('border-current bg-current/10', accentColor)
-            : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5',
+            ? cn('border-current/40 bg-current/[0.05]', accentColor)
+            : 'border-white/[0.09] bg-white/[0.015] hover:border-white/[0.16] hover:bg-white/[0.03]',
           state === 'uploading' && 'pointer-events-none',
         )}
       >
@@ -83,38 +75,36 @@ export default function FileUpload({
           type="file"
           accept=".pdf"
           className="absolute inset-0 opacity-0 cursor-pointer"
-          onChange={onInputChange}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f) }}
           disabled={state === 'uploading'}
         />
         {state === 'uploading' ? (
           <div className="flex flex-col items-center gap-2">
-            <Loader2 className={cn('w-8 h-8 animate-spin', accentColor)} />
-            <p className="text-xs text-white/50">Processing PDF...</p>
+            <Loader2 className={cn('w-5 h-5 animate-spin', accentColor)} />
+            <p className="text-xs text-white/35">Processing...</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 text-center px-4">
-            <Upload className={cn('w-7 h-7 transition-colors', isDragging ? accentColor : 'text-white/30')} />
+            <Upload className={cn('w-5 h-5 transition-colors', isDragging ? accentColor : 'text-white/25')} />
             <div>
-              <p className="text-xs font-medium text-white/70">Drop PDF here or click to upload</p>
-              <p className="text-xs text-white/30 mt-0.5">Max 50MB</p>
+              <p className="text-xs text-white/50">Drop PDF or click to upload</p>
+              <p className="text-[11px] text-white/22 mt-0.5">Max 50 MB</p>
             </div>
           </div>
         )}
       </label>
 
       {state !== 'idle' && (
-        <div
-          className={cn(
-            'flex items-start gap-2 p-3 rounded-lg border text-xs',
-            state === 'success' && 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
-            state === 'error' && 'border-red-500/20 bg-red-500/10 text-red-400',
-            state === 'uploading' && 'border-white/10 bg-white/5 text-white/50',
-          )}
-        >
-          {state === 'success' && <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />}
-          {state === 'error' && <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />}
-          {state === 'uploading' && <Loader2 className="w-4 h-4 mt-0.5 shrink-0 animate-spin" />}
-          <span>{message}</span>
+        <div className={cn(
+          'flex items-start gap-2 p-2.5 rounded-lg border text-xs',
+          state === 'success' && 'border-emerald-900/30 bg-emerald-950/20 text-emerald-400/80',
+          state === 'error' && 'border-red-900/30 bg-red-950/20 text-red-400/80',
+          state === 'uploading' && 'border-white/[0.07] bg-white/[0.02] text-white/40',
+        )}>
+          {state === 'success' && <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" />}
+          {state === 'error' && <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />}
+          {state === 'uploading' && <Loader2 className="w-3.5 h-3.5 mt-0.5 shrink-0 animate-spin" />}
+          <span className="leading-relaxed">{message}</span>
         </div>
       )}
 
@@ -122,8 +112,8 @@ export default function FileUpload({
         <Button
           variant="outline"
           size="sm"
-          className="w-full text-xs"
-          onClick={() => { setState('idle'); setFile(null); setMessage('') }}
+          className="w-full text-xs h-8 border-white/[0.08] bg-transparent text-white/40 hover:text-white/65 hover:bg-white/[0.04] hover:border-white/[0.13]"
+          onClick={() => { setState('idle'); setMessage('') }}
         >
           <FileText className="w-3.5 h-3.5 mr-1.5" />
           Upload another PDF

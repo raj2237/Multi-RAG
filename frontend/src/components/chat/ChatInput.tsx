@@ -45,7 +45,7 @@ export default function ChatInput({
   }
 
   return (
-    <div className="flex gap-2 items-end p-3 border-t border-white/5 bg-black/20">
+    <div className="flex gap-2.5 items-end px-4 py-3 border-t border-white/[0.07]">
       <textarea
         ref={textareaRef}
         value={input}
@@ -54,23 +54,20 @@ export default function ChatInput({
         disabled={disabled || isStreaming}
         placeholder={disabled ? 'Upload a PDF to start chatting...' : placeholder}
         rows={1}
-        className={cn(
-          'flex-1 resize-none rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white/90 placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-white/20 transition-all min-h-[42px] max-h-[120px]',
-          'disabled:cursor-not-allowed disabled:opacity-40',
-        )}
+        className="flex-1 resize-none rounded-lg border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm text-white/85 placeholder:text-white/22 focus:outline-none focus:border-white/[0.15] transition-colors min-h-[42px] max-h-[120px] disabled:cursor-not-allowed disabled:opacity-40"
       />
       <Button
         onClick={isStreaming ? onStop : handleSend}
         disabled={disabled || (!isStreaming && !input.trim())}
         size="icon"
         className={cn(
-          'shrink-0 h-[42px] w-[42px] rounded-lg transition-all',
+          'shrink-0 h-[42px] w-[42px] rounded-lg transition-all border',
           isStreaming
-            ? 'bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-400'
-            : cn('bg-current/10 border', `border-current/20`, accentColor, 'hover:bg-current/20'),
+            ? 'bg-transparent hover:bg-white/5 border-white/10 text-white/40 hover:text-white/65'
+            : cn('bg-transparent hover:bg-current/[0.07] border-current/20', accentColor),
         )}
       >
-        {isStreaming ? <Square className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+        {isStreaming ? <Square className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
       </Button>
     </div>
   )

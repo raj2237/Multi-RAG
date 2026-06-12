@@ -75,30 +75,14 @@ export default function ChatInterface({
             prev.map((m) => {
               if (m.id !== aiMsgId) return m
 
-              if (event.type === 'token') {
-                return { ...m, content: m.content + (event.content as string) }
-              }
-              if (event.type === 'status') {
-                return { ...m, statusLog: [...(m.statusLog || []), event.content as string] }
-              }
-              if (event.type === 'tool_call') {
-                return { ...m, toolCalls: [...(m.toolCalls || []), event.content as string] }
-              }
-              if (event.type === 'sources') {
-                return { ...m, sources: event.content as Source[] }
-              }
-              if (event.type === 'strategy') {
-                return { ...m, strategy: event.content as string }
-              }
-              if (event.type === 'memory_info') {
-                return { ...m, memoryInfo: event.content as Message['memoryInfo'] }
-              }
-              if (event.type === 'rerank_info') {
-                return { ...m, rerankInfo: event.content as Message['rerankInfo'] }
-              }
-              if (event.type === 'done') {
-                return { ...m, isStreaming: false }
-              }
+              if (event.type === 'token') return { ...m, content: m.content + (event.content as string) }
+              if (event.type === 'status') return { ...m, statusLog: [...(m.statusLog || []), event.content as string] }
+              if (event.type === 'tool_call') return { ...m, toolCalls: [...(m.toolCalls || []), event.content as string] }
+              if (event.type === 'sources') return { ...m, sources: event.content as Source[] }
+              if (event.type === 'strategy') return { ...m, strategy: event.content as string }
+              if (event.type === 'memory_info') return { ...m, memoryInfo: event.content as Message['memoryInfo'] }
+              if (event.type === 'rerank_info') return { ...m, rerankInfo: event.content as Message['rerankInfo'] }
+              if (event.type === 'done') return { ...m, isStreaming: false }
               return m
             }),
           )
@@ -107,11 +91,7 @@ export default function ChatInterface({
         setMessages((prev) =>
           prev.map((m) =>
             m.id === aiMsgId
-              ? {
-                  ...m,
-                  content: `Error: ${err instanceof Error ? err.message : 'Something went wrong'}`,
-                  isStreaming: false,
-                }
+              ? { ...m, content: `Error: ${err instanceof Error ? err.message : 'Something went wrong'}`, isStreaming: false }
               : m,
           ),
         )
@@ -123,34 +103,46 @@ export default function ChatInterface({
     [isStreaming, messages, ragType, sessionId, sendHistory],
   )
 
-  const clearChat = () => {
-    setMessages([])
-  }
-
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5">
-        <span className="text-xs text-white/40 font-medium">CONVERSATION</span>
+
+      {/* Toolbar */}
+      <div className="flex items-center justify-between px-5 py-2.5 border-b border-white/[0.07]">
+        <span className="text-[11px] text-white/25 font-medium uppercase tracking-[0.12em]">
+          Conversation
+        </span>
         {messages.length > 0 && (
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-white/30 hover:text-white/60"
-            onClick={clearChat}
+            className="h-7 w-7 text-white/25 hover:text-white/55 hover:bg-white/5"
+            onClick={() => setMessages([])}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         )}
       </div>
 
-      <ScrollArea className="flex-1 px-4 py-4">
+      {/* Messages */}
+      <ScrollArea className="flex-1 px-5 py-5">
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center gap-3">
-            <div className={cn('text-4xl opacity-30')}></div>
+          <div className="flex flex-col items-center justify-center h-full min-h-[280px] text-center gap-3">
+            <div className={cn(
+              'w-10 h-10 rounded-lg flex items-center justify-center text-base border',
+              isDocumentLoaded
+                ? cn('border-current/20 bg-current/[0.05]', accentColor)
+                : 'border-white/[0.07] bg-white/[0.02]',
+            )}>
+              {isDocumentLoaded ? '↩' : '↑'}
+            </div>
             <div>
-              <p className="text-sm text-white/30 font-medium">No messages yet</p>
-              <p className="text-xs text-white/20 mt-1">
-                {isDocumentLoaded ? 'Ask anything about your document' : 'Upload a PDF to get started'}
+              <p className="text-sm font-medium text-white/40 mb-1">
+                {isDocumentLoaded ? 'Document indexed' : 'No document loaded'}
+              </p>
+              <p className="text-xs text-white/22 max-w-[200px] leading-relaxed">
+                {isDocumentLoaded
+                  ? 'Ask anything about your document'
+                  : 'Upload a PDF in the left panel to begin'}
               </p>
             </div>
           </div>
@@ -169,6 +161,7 @@ export default function ChatInterface({
         <div ref={bottomRef} />
       </ScrollArea>
 
+      {/* Input */}
       <ChatInput
         onSend={handleSend}
         isStreaming={isStreaming}
@@ -176,6 +169,7 @@ export default function ChatInterface({
         disabled={!isDocumentLoaded}
         accentColor={accentColor}
       />
+
     </div>
   )
 }
